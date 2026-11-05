@@ -6,8 +6,9 @@
  * The generated file starts with a doctype, a charset declaration and a small
  * inline script which holds every language version in a string dictionary,
  * then, depending on the value of the GET argument sLocale, writes out the
- * contents matching that language (falling back to the default language,
- * "fr", which comes from index.html).
+ * contents matching that language (only the primary language subtag is used,
+ * so en-US or fr_FR match en/fr respectively; falling back to the default
+ * language, "fr", which comes from index.html).
  *
  * Only files named exactly "index.html" or "index_xx.html" (two characters for
  * the language) directly inside $baseDir are considered.
@@ -74,6 +75,9 @@ function generateIndexAll($baseDir)
         . '    var match = /[?&]sLocale=([^&]*)/.exec(window.location.search);' . "\n"
         . '    if (match) {' . "\n"
         . '        try { locale = decodeURIComponent(match[1].replace(/\\+/g, " ")); } catch (e) { locale = null; }' . "\n"
+        . '    }' . "\n"
+        . '    if (locale) {' . "\n"
+        . '        locale = locale.toLowerCase().split(/[-_]/)[0];' . "\n"
         . '    }' . "\n"
         . '    var content = (locale && indexAllContents.hasOwnProperty(locale))' . "\n"
         . '        ? indexAllContents[locale]' . "\n"
