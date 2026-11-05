@@ -27,6 +27,7 @@
     "label_rewritecommon": "Réécrire les chemins vers _common s'ils sont erronés",
     "label_rewritecommon_short": "Correction des chemins '_common'",
     "label_acceptmovedtasks": "Écraser les tâches avec le même ID mais un nouveau chemin",
+    "label_generate_index_all": "Générer le fichier d'index multilingue",
     "label_submit": "Importer les fichiers",
     "label_locale_en": "Locale anglaise :",
     "label_theme_lti": "Thème d'affichage LTI :",
@@ -91,6 +92,7 @@
 
     "display_tasks_left": "tâche(s) dans la file d'attente",
     "display_static": "Fichier statique importé à",
+    "display_index_all": "Fichier d'index multilingue",
     "display_warnpaths": "Avertissement : erreur possible dans les chemins d'accès à _common.",
     "display_common_rewritten": "Des erreurs possibles dans les chemins d'accès à _common ont été corrigées.",
     "display_nboldlogs": "anciens imports",

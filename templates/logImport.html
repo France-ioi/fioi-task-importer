@@ -8,6 +8,7 @@
       <li ng-repeat="taskLang in log.foundLangs"><span ng-i18next="task_ltiurl_lang"></span> {{ taskLang }} : <a ng-href="{{ makeUrl(log.ltiUrl, log.urlArgs, taskLang, true) }}" target="_blank">{{ makeUrl(log.ltiUrl, log.urlArgs, taskLang, true) }}</a></li>
     </ul>
     <p ng-if="log.normalUrl"><b ng-i18next="task_normalurl"></b>: <a href="{{ makeUrl(log.normalUrl, log.urlArgs) }}" target="_blank">{{ makeUrl(log.normalUrl, log.urlArgs) }}</a></p>
+    <p ng-if="log.indexAllUrl"><b ng-i18next="display_index_all"></b>: <a href="{{ makeUrl(log.indexAllUrl, log.urlArgs) }}" target="_blank">{{ makeUrl(log.indexAllUrl, log.urlArgs) }}</a></p>
     <div ng-if="log.tokenUrl && log.foundLangs.length <= 1">
       <p><a class="btn btn-default" href="{{ log.tokenUrl }}" target="_blank" ng-i18next="task_test"></a> <i ng-i18next="task_test_description"></i></p>
     </div>

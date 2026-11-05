@@ -57,7 +57,7 @@ if ($request['action'] == 'checkoutSvn' || $request['action'] == 'checkoutGit' |
             $user = $credentials['username'];
             $password = $credentials['password'];
         }
-        checkoutSvn($request['svnUrl'], $user, $password, $svnRev, isset($request['recursive']) && $request['recursive'], isset($request['noimport']) && $request['noimport'], isset($request['rewritecommon']) && $request['rewritecommon']);
+        checkoutSvn($request['svnUrl'], $user, $password, $svnRev, isset($request['recursive']) && $request['recursive'], isset($request['noimport']) && $request['noimport'], isset($request['rewritecommon']) && $request['rewritecommon'], isset($request['generateIndexAll']) && $request['generateIndexAll']);
     } elseif($request['action'] == 'checkoutGit') {
         $user = isset($request['gitUsername']) ? $request['gitUsername'] : null;
         $password = isset($request['gitPassword']) ? $request['gitPassword'] : null;
@@ -66,7 +66,7 @@ if ($request['action'] == 'checkoutSvn' || $request['action'] == 'checkoutGit' |
             $user = $credentials['username'];
             $password = $credentials['password'];
         }
-        checkoutGit($request['gitUrl'], $gitPath, $user, $password, isset($request['recursive']) && $request['recursive'], isset($request['noimport']) && $request['noimport'], isset($request['rewritecommon']) && $request['rewritecommon']);
+        checkoutGit($request['gitUrl'], $gitPath, $user, $password, isset($request['recursive']) && $request['recursive'], isset($request['noimport']) && $request['noimport'], isset($request['rewritecommon']) && $request['rewritecommon'], isset($request['generateIndexAll']) && $request['generateIndexAll']);
     } elseif($request['action'] == 'updateCommon') {
         $user = $request['username'] ? $request['username'] : $config->defaultSvnUser;
         $password = $request['password'] ? $request['password'] : $config->defaultSvnPassword;
