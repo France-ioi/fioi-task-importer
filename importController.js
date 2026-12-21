@@ -701,8 +701,78 @@ app.controller('importController', ['$scope', '$http', '$timeout', '$i18next', '
         log.correctSolutionsToCheck = resources.correct_solutions;
         log.correctSolutionsCurrent = 0;
         $scope.$applyAsync();
-        $scope.checkNextSolution(log, callback);
+        $scope.fetchTaskLevels(log, function () {
+            $scope.checkNextSolution(log, callback);
+        });
     }
+
+    var levelScoreCoefficients = {
+        basic: 0.25,
+        easy: 0.5,
+        medium: 0.75,
+        hard: 1,
+    };
+    var levelsOrder = ['basic', 'easy', 'medium', 'hard'];
+
+    function getTopLevel(levels) {
+        var topLevel = null;
+        for (var i = 0; i < levels.length; i++) {
+            if (null === topLevel || levelsOrder.indexOf(levels[i]) > levelsOrder.indexOf(topLevel)) {
+                topLevel = levels[i];
+            }
+        }
+
+        return topLevel;
+    }
+
+    // Determine the levels of the task, to know which one is the top level.
+    $scope.fetchTaskLevels = function (log, callback) {
+        var called = false;
+        var answerTimeout = null;
+        function done(levels) {
+            if (called) { return; }
+            called = true;
+            if (answerTimeout) {
+                $timeout.cancel(answerTimeout);
+            }
+            if (!levels || !levels.length) {
+                levels = [];
+                for (var i = 0; i < log.correctSolutionsToCheck.length; i++) {
+                    var level = log.correctSolutionsToCheck[i].level;
+                    if (level && levels.indexOf(level) === -1) {
+                        levels.push(level);
+                    }
+                }
+            }
+            log.taskTopLevel = getTopLevel(levels);
+            callback();
+        }
+
+        answerTimeout = $timeout(function () {
+            done(null);
+        }, 5000);
+
+        try {
+            window.task.getAnswer(function (answer) {
+                var levels = null;
+                try {
+                    var answerObject = JSON.parse(answer);
+                    if (answerObject && 'object' === typeof answerObject && !Array.isArray(answerObject)) {
+                        var keys = Object.keys(answerObject);
+                        if (keys.length && keys.every(function (key) { return key in levelScoreCoefficients; })) {
+                            levels = keys;
+                        }
+                    }
+                } catch (e) {
+                }
+                done(levels);
+            }, function () {
+                done(null);
+            });
+        } catch (e) {
+            done(null);
+        }
+    };
 
     $scope.checkNextSolution = function (log, callback) {
         var correctSolution = log.correctSolutionsToCheck[log.correctSolutionsCurrent];
@@ -733,14 +803,9 @@ app.controller('importController', ['$scope', '$http', '$timeout', '$i18next', '
         var constructedAnswer = JSON.stringify(answerObject);
 
         window.task.gradeAnswer(constructedAnswer, null, function (score) {
-            var levelCoefficients = {
-                basic: 0.25,
-                easy: 0.5,
-                medium: 0.75,
-            };
             if (Array.isArray(score)) { score = score[0]; }
-            if (correctSolution.level && correctSolution.level in levelCoefficients) {
-                score = score / levelCoefficients[correctSolution.level];
+            if (correctSolution.level && correctSolution.level in levelScoreCoefficients && correctSolution.level !== log.taskTopLevel) {
+                score = score / levelScoreCoefficients[correctSolution.level];
             }
 
             var status = 'failed';
