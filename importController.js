@@ -802,7 +802,32 @@ app.controller('importController', ['$scope', '$http', '$timeout', '$i18next', '
         }
         var constructedAnswer = JSON.stringify(answerObject);
 
+        var result = log.correctSolutionsResults[log.correctSolutionsCurrent];
+        var finished = false;
+
+        // Record the result of this solution, then check the next one (even if this one errored)
+        function finishSolution(status) {
+            if (finished) { return; }
+            finished = true;
+            result.status = status;
+            if ('failed' === status || 'errored' === status) {
+                $scope.disableSolutionsEvaluationCount++;
+                $scope.checkoutState = {
+                    status: 'warning',
+                    message: $scope.disableSolutionsEvaluationCount + ' ' + $i18next.t('check_correct_solution_failed'),
+                };
+            }
+            log.correctSolutionsCurrent++;
+            $scope.$applyAsync();
+            if (log.correctSolutionsToCheck.length - 1 >= log.correctSolutionsCurrent) {
+                $scope.checkNextSolution(log, callback);
+            } else {
+                callback();
+            }
+        }
+
         window.task.gradeAnswer(constructedAnswer, null, function (score) {
+            if (finished) { return; }
             if (Array.isArray(score)) { score = score[0]; }
             if (correctSolution.level && correctSolution.level in levelScoreCoefficients && correctSolution.level !== log.taskTopLevel) {
                 score = score / levelScoreCoefficients[correctSolution.level];
@@ -818,28 +843,13 @@ app.controller('importController', ['$scope', '$http', '$timeout', '$i18next', '
                     status = 'success';
                 }
             }
-            if ('failed' === status) {
-                $scope.disableSolutionsEvaluationCount++;
-                $scope.checkoutState = {
-                    status: 'warning',
-                    message: $scope.disableSolutionsEvaluationCount + ' ' + $i18next.t('check_correct_solution_failed'),
-                };
-            }
-
-            log.correctSolutionsResults[log.correctSolutionsCurrent].status = status;
-            log.correctSolutionsResults[log.correctSolutionsCurrent].obtainedScore = score;
-            log.correctSolutionsResults[log.correctSolutionsCurrent].expectedScore = correctSolution.grade;
-            log.correctSolutionsCurrent++;
-            $scope.$applyAsync();
-            if (log.correctSolutionsToCheck.length - 1 >= log.correctSolutionsCurrent) {
-                $scope.checkNextSolution(log, callback);
-            } else {
-                callback();
-            }
+            result.obtainedScore = score;
+            result.expectedScore = correctSolution.grade;
+            finishSolution(status);
         }, function (e) {
             console.error("Error encountered during answer evaluation", e);
-            log.correctSolutionsResults[log.correctSolutionsCurrent].status = 'errored';
-        })
+            finishSolution('errored');
+        });
     };
 
     $scope.endTaskImport = function() {
