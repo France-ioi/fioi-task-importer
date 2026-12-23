@@ -126,7 +126,7 @@ function checkCommon($path, $depth, $localCommonRewrite=null, $rewriteCommon=fal
     return $wrong;
 }
 
-function processDir($taskDir, $baseSvnFirst, $rewriteCommon, $isGit=false, $generateIndexAll=false) {
+function processDir($taskDir, $baseSvnFirst, $rewriteCommon, $isGit=false) {
     global $config, $quizServer, $workingDir;
 
     // Remove first component of the path
@@ -221,10 +221,10 @@ function processDir($taskDir, $baseSvnFirst, $rewriteCommon, $isGit=false, $gene
     }
 
     // Generate the multilingual index file for folders containing only static
-    // content, when the option is enabled (only happens when the folder holds
-    // several languages; generateIndexAll() returns false otherwise)
+    // content (only happens when the folder holds several languages;
+    // generateIndexAll() returns false otherwise)
     $indexAllUrl = null;
-    if($generateIndexAll && $allStatic) {
+    if($allStatic) {
         $indexAllPath = generateIndexAll(pathJoin($workingDir, 'files/checkouts/', $taskDir));
         if($indexAllPath !== false) {
             $indexAllUrl = $config->staticUrl.$taskDir.'/index_all.html';
@@ -305,7 +305,7 @@ function updateLocalCommon($subdir, $user, $password) {
     return ['success' => true, 'localCommon' => $localCommonExists];
 }
 
-function checkoutSvn($subdir, $user, $password, $userRevision, $recursive, $noimport, $rewriteCommon, $generateIndexAll=false) {
+function checkoutSvn($subdir, $user, $password, $userRevision, $recursive, $noimport, $rewriteCommon) {
     global $config, $db, $workingDir;
 
     if($recursive && $noimport) {
@@ -381,7 +381,7 @@ function checkoutSvn($subdir, $user, $password, $userRevision, $recursive, $noim
     $taskDirs = listTaskDirs($baseTargetDir, $recursive);
     foreach($taskDirs as $taskDir) {
         try {
-            $newTaskData = processDir($taskDir, $baseSvnFirst, $rewriteCommon, false, $generateIndexAll);
+            $newTaskData = processDir($taskDir, $baseSvnFirst, $rewriteCommon, false);
         } catch (Exception $e) {
             echo(json_encode([
                 'success' => false,

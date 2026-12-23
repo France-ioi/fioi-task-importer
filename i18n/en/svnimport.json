@@ -27,7 +27,6 @@
     "label_rewritecommon": "Rewrite paths to _common if detected as wrong",
     "label_rewritecommon_short": "'_common' paths rewriting",
     "label_acceptmovedtasks": "Overwrite tasks with same ID moved to a new path",
-    "label_generate_index_all": "Generate multilingual index file",
     "label_submit": "Import files",
     "label_locale_en": "English locale:",
     "label_theme_lti": "LTI display theme:",

@@ -9,7 +9,7 @@ require_once __DIR__.'/funcs.inc.php';
 require_once __DIR__.'/svn.inc.php';
 require_once __DIR__.'/urls.inc.php';
 
-function checkoutGit($repo, $subpath, $username, $password, $recursive, $noimport, $rewriteCommon, $generateIndexAll=false) {
+function checkoutGit($repo, $subpath, $username, $password, $recursive, $noimport, $rewriteCommon) {
     global $config, $db, $workingDir;
 
     if($noimport || $recursive && $noimport) {
@@ -43,7 +43,7 @@ function checkoutGit($repo, $subpath, $username, $password, $recursive, $noimpor
     $taskDirs = listTaskDirs($subDir, $recursive);
     foreach($taskDirs as $taskDir) {
         try {
-            $newTaskData = processDir($taskDir, $repo, true, true, $generateIndexAll);
+            $newTaskData = processDir($taskDir, $repo, true, true);
         } catch (Exception $e) {
             echo(json_encode([
                 'success' => false,

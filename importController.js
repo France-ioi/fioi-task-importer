@@ -105,8 +105,7 @@ app.controller('importController', ['$scope', '$http', '$timeout', '$i18next', '
         theme: 'none',
         acceptMovedTasks: false,
         token: QueryString.token ? QueryString.token : null,
-        recursive: true,
-        generateIndexAll: false
+        recursive: true
     };
 
     $scope.tasksRemaining = [];
@@ -143,7 +142,6 @@ app.controller('importController', ['$scope', '$http', '$timeout', '$i18next', '
             noimport: !!$scope.params.noimport,
             rewritecommon: !!$scope.params.rewritecommon,
             disableSolutionsEvaluation: !!$scope.params.disableSolutionsEvaluation,
-            generateIndexAll: !!$scope.params.generateIndexAll,
             localeEn: $scope.params.localeEn,
             theme: $scope.params.theme
             };
@@ -1028,7 +1026,6 @@ app.controller('importController', ['$scope', '$http', '$timeout', '$i18next', '
         if(QueryString.noimport) { $scope.params.noimport = QueryString.noimport; }
         if(QueryString.rewritecommon) { $scope.params.rewritecommon = QueryString.rewritecommon; }
         if(QueryString.disableSolutionsEvaluation) { $scope.params.disableSolutionsEvaluation = !!QueryString.disableSolutionsEvaluation; }
-        if (QueryString.generateIndexAll) { $scope.params.generateIndexAll = !!QueryString.generateIndexAll; }
         if(QueryString.localeEn) { $scope.params.localeEn = QueryString.localeEn; }
         if(QueryString.theme) { $scope.params.theme = QueryString.theme; }
         if(QueryString.display == 'frame') { 
